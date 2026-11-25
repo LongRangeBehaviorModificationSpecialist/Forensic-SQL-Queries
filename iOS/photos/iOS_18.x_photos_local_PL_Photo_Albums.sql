@@ -1,412 +1,396 @@
+/*
+[DLU]
+    25-Nov-2026
+[DATABASE]
+
+[NOTES]
+    Modified from original query copied from:
+    https://github.com/ScottKjr3347/iOS_Local_PL_Photos.sqlite_Queries
+*/
+
+
 SELECT
 
     /* Add a row number at the beggining of each row */
-    ROW_NUMBER() OVER ( ORDER BY  ) AS "RowNumber",
-    ParentzGenAlbum.ZUUID AS 'ParentzGenAlbum.ZUUID',
-    ParentzGenAlbum.ZCLOUDGUID AS 'ParentzGenAlbum.ZCLOUDGUID',
-    ParentzGenAlbum.Z_PK AS 'ParentzGenAlbum.Z_PK',
+    ROW_NUMBER() OVER ( ORDER BY ParentzGenAlbum.ZCREATIONDATE ) AS RowNumber,
+
+    ParentzGenAlbum.Z_PK AS ParentGenAlbumZPK,
+    ParentzGenAlbum.ZUUID AS ParentGenAlbumUuid,
+    ParentzGenAlbum.ZCLOUDGUID AS ParentGenAlbumCloudGuid,
 
     CASE ParentzGenAlbum.ZKIND
-        WHEN 2 THEN '2 [Local Device iCloud Photos Album]'
-        WHEN 1505 THEN '1505 [Shared Album]'
-        WHEN 1506 THEN '1506 [Import Session AssetsImportedAtSameTime]'
-        WHEN 1508 THEN '1508 [My_Projects_Album_CalendarCardEct_RT]'
-        WHEN 1510 THEN '1510 [Duplicate Album Pending Merge]'
-        WHEN 1552 THEN '1552 [Still Testing]'
-        WHEN 1600 THEN '1600 [Still Testing]'
-        WHEN 1602 THEN '1602 [Still Testing]'
-        WHEN 1605 THEN '1605 [Still Testing]'
-        WHEN 1606 THEN '1606 [Still Testing]'
-        WHEN 1607 THEN '1607 [Still Testing]'
-        WHEN 1608 THEN '1608 [Still Testing]'
-        WHEN 1609 THEN '1609 [Still Testing]'
-        WHEN 1610 THEN '1610 [Still Testing]'
-        WHEN 1611 THEN '1611 [Still Testing]'
-        WHEN 1612 THEN '1612 [Still Testing]'
-        WHEN 1613 THEN '1613 [Still Testing]'
-        WHEN 1614 THEN '1614 [Still Testing]'
-        WHEN 1615 THEN '1615 [Still Testing]'
-        WHEN 1616 THEN '1616 [Still Testing]'
-        WHEN 1617 THEN '1617 [Still Testing]'
-        WHEN 1618 THEN '1618 [Still Testing]'
-        WHEN 1619 THEN '1619 [Still Testing]'
-        WHEN 1620 THEN '1620 [Still Testing]'
-        WHEN 1621 THEN '1621 [Still Testing]'
-        WHEN 1622 THEN '1622 [Still Testing]'
-        WHEN 1623 THEN '1623 [Still Testing]'
-        WHEN 1624 THEN '1624 [Still Testing]'
-        WHEN 1625 THEN '1625 [Still Testing]'
-        WHEN 1626 THEN '1626 [Still Testing]'
-        WHEN 1627 THEN '1627 [Still Testing]'
-        WHEN 1628 THEN '1628 [Still Testing]'
-        WHEN 1630 THEN '1630 [Still Testing]'
-        WHEN 3571 THEN '3571 [Progress-Sync]'
-        WHEN 3572 THEN '3572 [Progress-OTA-Restore]'
-        WHEN 3573 THEN '3573 [Progress-FS-Import]'
-        WHEN 3998 THEN '3998 [Project Root Folder]'
-        WHEN 3999 THEN '3999 [Parent_Folder_for_Generic_Album]'
-        WHEN 4000 THEN '4000 [Parent_is_Folder_on_Local_Device]'
-        WHEN 4001 THEN '4001 [Still Testing]'
-        WHEN 4002 THEN '4002 [Still Testing]'
-        WHEN 4003 THEN '4003 [Still Testing]'
-        ELSE 'Unknown Value: ' || ParentzGenAlbum.ZKIND || ''
-    END AS 'ParentzGenAlbum.ZKIND',
+        WHEN 2 THEN 'Local Device iCloud Photos Album'
+        WHEN 1505 THEN 'Shared Album'
+        WHEN 1506 THEN 'Import Session AssetsImportedAtSameTime'
+        WHEN 1508 THEN 'My_Projects_Album_CalendarCardEct_RT'
+        WHEN 1510 THEN 'Duplicate Album Pending Merge'
+        WHEN 3571 THEN 'Progress-Sync'
+        WHEN 3572 THEN 'Progress-OTA-Restore'
+        WHEN 3573 THEN 'Progress-FS-Import'
+        WHEN 3998 THEN 'Project Root Folder'
+        WHEN 3999 THEN 'Parent_Folder_for_Generic_Album'
+        WHEN 4000 THEN 'Parent_is_Folder_on_Local_Device'
+        ELSE 'Type : [' || ParentzGenAlbum.ZKIND || ']'
+    END AS ParentGenAlbumKind,
 
     CASE ParentzGenAlbum.ZCLOUDLOCALSTATE
-        WHEN 0 THEN '0 [iCloud Photos ON=Asset_In_Shared/Other_Album/iCloud Photos-OFF=Generic_Album]'
-        WHEN 1 THEN '1 [iCloud Photos ON=Asset_In_Generic_Album]'
-        ELSE 'Unknown Value: ' || ParentzGenAlbum.ZCLOUDLOCALSTATE || ''
-    END AS 'ParentzGenAlbum.ZCLOUDLOCALSTATE',
+        WHEN 0 THEN 'iCloud Photos ON=Asset_In_Shared/Other_Album/iCloud Photos-OFF=Generic_Album'
+        WHEN 1 THEN 'iCloud Photos ON=Asset_In_Generic_Album'
+        ELSE 'Type : [' || ParentzGenAlbum.ZCLOUDLOCALSTATE || ']'
+    END AS ParentGenAlbumCloudLocalState,
 
-    ParentzGenAlbum.ZTITLE AS 'ParentzGenAlbum.ZTITLE',
+    ParentzGenAlbum.ZTITLE AS ParentGenAlbumTitle,
 
-    datetime(ParentzGenAlbum.ZCREATIONDATE + 978307200, 'unixepoch') AS 'ParentzGenAlbum.ZCREATIONDATE(UTC)',
+    strftime (
+        '%F_%H:%M:%f',
+        ParentzGenAlbum.ZCREATIONDATE + 978307200,
+        'unixepoch'
+    ) AS ParentGenAlbumCreationDateUtc,
 
-    ParentzGenAlbum.ZPENDINGITEMSCOUNT AS 'ParentzGenAlbum.ZPENDINGITEMSCOUNT',
+    ParentzGenAlbum.ZPENDINGITEMSCOUNT AS ParentGenAlbumPendingItemsCount,
 
     CASE ParentzGenAlbum.ZPENDINGITEMSTYPE
-        WHEN 1 THEN '1 [No]'
-        WHEN 24 THEN '24 [Still Testing]'
-        ELSE 'Unknown Value: ' || ParentzGenAlbum.ZPENDINGITEMSTYPE || ''
-    END AS 'ParentzGenAlbum.ZPENDINGITEMSTYPE',
+        WHEN 1 THEN 'No'
+        WHEN 24 THEN 'Still Testing'
+        ELSE 'Type : [' || ParentzGenAlbum.ZPENDINGITEMSTYPE || ']'
+    END AS ParentGenAlbumPendingItemsType,
 
-    ParentzGenAlbum.ZSYNCEVENTORDERKEY AS 'ParentzGenAlbum.ZSYNCEVENTORDERKEY',
+    ParentzGenAlbum.ZSYNCEVENTORDERKEY AS ParentGenAlbumSyncEventOrderKey,
 
     CASE ParentzGenAlbum.ZISPINNED
-        WHEN 0 THEN '0 [ParentzGenAlbum Not Pinned]'
-        WHEN 1 THEN '1 [ParentzGenAlbum Pinned]'
-        ELSE 'Unknown Value: ' || ParentzGenAlbum.ZISPINNED || ''
-    END AS 'ParentzGenAlbum.ZISPINNED',
+        WHEN 0 THEN 'Not Pinned'
+        WHEN 1 THEN 'Pinned'
+        ELSE 'Type: [' || ParentzGenAlbum.ZISPINNED || ']'
+    END AS ParentGenAlbumIsPinned,
 
     CASE ParentzGenAlbum.ZCUSTOMSORTKEY
-        WHEN 0 THEN '0 [zGenAlbum-Sorted_Manually]'
-        WHEN 1 THEN '1 [zGenAlbum-CusSrtAsc0=Sorted_Newest_First/CusSrtAsc1=Sorted_Oldest_First]'
-        WHEN 5 THEN '5 [zGenAlbum-Sorted_by_Title]'
-        ELSE 'Unknown Value: ' || ParentzGenAlbum.ZCUSTOMSORTKEY || ''
-    END AS 'ParentzGenAlbum.ZCUSTOMSORTKEY',
+        WHEN 0 THEN 'Sorted_Manually'
+        WHEN 1 THEN 'CusSrtAsc0=Sorted_Newest_First/CusSrtAsc1=Sorted_Oldest_First'
+        WHEN 5 THEN 'Sorted_by_Title'
+        ELSE 'Type: [' || ParentzGenAlbum.ZCUSTOMSORTKEY || ']'
+    END AS ParentGenAlbumCustomSortKey,
 
     CASE ParentzGenAlbum.ZCUSTOMSORTASCENDING
-        WHEN 0 THEN '0 [zGenAlbum-Sorted_Newest_First]'
-        WHEN 1 THEN '1 [zGenAlbum-Sorted_Oldest_First]'
-        ELSE 'Unknown Value: ' || ParentzGenAlbum.ZCUSTOMSORTASCENDING || ''
-    END AS 'ParentzGenAlbum.ZCUSTOMSORTASCENDING',
+        WHEN 0 THEN 'Sorted_Newest_First'
+        WHEN 1 THEN 'Sorted_Oldest_First'
+        ELSE 'Type: [' || ParentzGenAlbum.ZCUSTOMSORTASCENDING || ']'
+    END AS ParentGenAlbumCustomSortAscending,
 
     CASE ParentzGenAlbum.ZISPROTOTYPE
-        WHEN 0 THEN '0 [ParentzGenAlbum Not Prototype]'
-        WHEN 1 THEN '1 [ParentzGenAlbum Prototype]'
-        ELSE 'Unknown Value: ' || ParentzGenAlbum.ZISPROTOTYPE || ''
-    END AS 'ParentzGenAlbum.ZISPROTOTYPE',
+        WHEN 0 THEN 'Not Prototype'
+        WHEN 1 THEN 'Prototype'
+        ELSE 'Type: [' || ParentzGenAlbum.ZISPROTOTYPE || ']'
+    END AS ParentGenAlbumIsProtoType,
 
     CASE ParentzGenAlbum.ZTRASHEDSTATE
-        WHEN 0 THEN '0 [Not In Trash]'
-        WHEN 1 THEN '1 [Album In Trash]'
-        ELSE 'Unknown Value: ' || ParentzGenAlbum.ZTRASHEDSTATE || ''
-    END AS 'ParentzGenAlbum.ZTRASHEDSTATE',
+        WHEN 0 THEN 'Not In Trash'
+        WHEN 1 THEN 'Album In Trash'
+        ELSE 'Type: [' || ParentzGenAlbum.ZTRASHEDSTATE || ']'
+    END AS ParentGenAlbumTrashedState,
 
-    datetime(ParentzGenAlbum.ZTRASHEDDATE + 978307200, 'unixepoch') AS 'ParentzGenAlbum.ZTRASHEDDATE',
+    strftime (
+        '%F_%H:%M:%f',
+        ParentzGenAlbum.ZTRASHEDDATE + 978307200,
+        'unixepoch'
+    ) AS ParentGenAlbumTrashedDate,
 
     CASE ParentzGenAlbum.ZCLOUDDELETESTATE
-        WHEN 0 THEN '0 [ParentzGenAlbum Cloud Not Deleted]'
-        WHEN 1 THEN '1 [ParentzGenAlbum Cloud Album Deleted]'
-        ELSE 'Unknown Value: ' || ParentzGenAlbum.ZCLOUDDELETESTATE || ''
-    END AS 'ParentzGenAlbum.ZCLOUDDELETESTATE',
+        WHEN 0 THEN 'Cloud Not Deleted'
+        WHEN 1 THEN 'Cloud Album Deleted'
+        ELSE 'Type: [' || ParentzGenAlbum.ZCLOUDDELETESTATE || ']'
+    END AS ParentGenAlbumCloudDeleteState,
 
     -- zGenAlbum.ZCLOUDGUID = store.cloudphotodb
-    zGenAlbum.ZCLOUDGUID AS 'zGenAlbum.ZCLOUDGUID',
+    zGenAlbum.ZCLOUDGUID AS GenAlbumCloudGuid,
+
     -- z28AlbumLists.Z_28ALBUMS=zGenAlbum-zPK
-    z28AlbumLists.Z_28ALBUMS AS 'z28AlbumLists.Z_28ALBUMS',
+    z28AlbumLists.Z_28ALBUMS AS 28AlbumLists28Albums,
+
     -- zGenAlbum.Z_PK=26AlbumLists=26Albums
-    zGenAlbum.Z_PK AS 'zGenAlbum.Z_PK',
-    zGenAlbum.Z_ENT AS 'zGenAlbum.Z_ENT',
-    zGenAlbum.Z_OPT AS 'zGenAlbum.Z_OPT',
-    zGenAlbum.ZSYNDICATE AS 'zGenAlbum.ZSYNDICATE',
+    zGenAlbum.Z_PK AS GenAlbumPk,
+
+    zGenAlbum.Z_ENT AS GenAlbumEnt,
+    zGenAlbum.Z_OPT AS GenAlbumOpt,
+    zGenAlbum.ZSYNDICATE AS GenAlbumSyndicate,
+
     -- zGenAlbum.ZPARENTFOLDER=zGenAlbum.Z_PK
-    zGenAlbum.ZPARENTFOLDER AS 'zGenAlbum.ZPARENTFOLDER',
-    zGenAlbum.Z_FOK_PARENTFOLDER AS 'zGenAlbum.Z_FOK_PARENTFOLDER',
-    zGenAlbum.ZIMPORTSESSIONID AS 'zGenAlbum.ZIMPORTSESSIONID',
-    zCldShareAlbumInvRec.ZUUID AS 'zCldShareAlbumInvRec.ZUUID',
+    zGenAlbum.ZPARENTFOLDER AS GenAlbumParentFolder,
+
+    zGenAlbum.Z_FOK_PARENTFOLDER AS GenAlbumFokParentFolder,
+    zGenAlbum.ZIMPORTSESSIONID AS GenAlbumImportSessionId,
+    zCldShareAlbumInvRec.ZUUID AS CldShareAlbumInvRecUuid,
 
     CASE zGenAlbum.ZKIND
-        WHEN 2 THEN '2 [Local Device-iCloud Photos Album]'
-        WHEN 1505 THEN '1505 [Shared Album]'
-        WHEN 1506 THEN '1506 [Import_Session_AssetsImportedatSameTime]'
-        WHEN 1508 THEN '1508 [My_Projects_Album_CalendarCardEct_RT]'
-        WHEN 1510 THEN '1510 [Duplicate Album Pending Merge]'
-        WHEN 1552 THEN '1552 [Still Testing]'
-        WHEN 1600 THEN '1600 [Still Testing]'
-        WHEN 1602 THEN '1602 [Still Testing]'
-        WHEN 1605 THEN '1605 [Still Testing]'
-        WHEN 1606 THEN '1606 [Still Testing]'
-        WHEN 1607 THEN '1607 [Still Testing]'
-        WHEN 1608 THEN '1608 [Still Testing]'
-        WHEN 1609 THEN '1609 [Still Testing]'
-        WHEN 1610 THEN '1610 [Still Testing]'
-        WHEN 1611 THEN '1611 [Still Testing]'
-        WHEN 1612 THEN '1612 [Still Testing]'
-        WHEN 1613 THEN '1613 [Still Testing]'
-        WHEN 1614 THEN '1614 [Still Testing]'
-        WHEN 1615 THEN '1615 [Still Testing]'
-        WHEN 1616 THEN '1616 [Still Testing]'
-        WHEN 1617 THEN '1617 [Still Testing]'
-        WHEN 1618 THEN '1618 [Still Testing]'
-        WHEN 1619 THEN '1619 [Still Testing]'
-        WHEN 1620 THEN '1620 [Still Testing]'
-        WHEN 1621 THEN '1621 [Still Testing]'
-        WHEN 1622 THEN '1622 [Still Testing]'
-        WHEN 1623 THEN '1623 [Still Testing]'
-        WHEN 1624 THEN '1624 [Still Testing]'
-        WHEN 1625 THEN '1625 [Still Testing]'
-        WHEN 1626 THEN '1626 [Still Testing]'
-        WHEN 1627 THEN '1627 [Still Testing]'
-        WHEN 1628 THEN '1628 [Still Testing]'
-        WHEN 1630 THEN '1630 [Still Testing]'
-        WHEN 3571 THEN '3571 [Progress-Sync]'
-        WHEN 3572 THEN '3572 [Progress-OTA-Restore]'
-        WHEN 3573 THEN '3573 [Progress-FS-Import]'
-        WHEN 3998 THEN '3998 [Project Root Folder]'
-        WHEN 3999 THEN '3999 [Parent_is_Root_containing_Generic_Album_on_Local_Device]'
-        WHEN 4000 THEN '4000 [Parent_is_Sub-Folder_containing_Generic_Album_on_Local_Device]'
-        WHEN 4001 THEN '4001 [Still Testing]'
-        WHEN 4002 THEN '4002 [Still Testing]'
-        WHEN 4003 THEN '4003 [Still Testing]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZKIND || ''
-    END AS 'zGenAlbum.ZKIND',
+        WHEN 2 THEN 'Local Device-iCloud Photos Album'
+        WHEN 1505 THEN 'Shared Album'
+        WHEN 1506 THEN 'Import_Session_AssetsImportedatSameTime'
+        WHEN 1508 THEN 'My_Projects_Album_CalendarCardEct_RT'
+        WHEN 1510 THEN 'Duplicate Album Pending Merge'
+        WHEN 3571 THEN 'Progress-Sync'
+        WHEN 3572 THEN 'Progress-OTA-Restore'
+        WHEN 3573 THEN 'Progress-FS-Import'
+        WHEN 3998 THEN 'Project Root Folder'
+        WHEN 3999 THEN 'Parent_is_Root_containing_Generic_Album_on_Local_Device'
+        WHEN 4000 THEN 'Parent_is_Sub-Folder_containing_Generic_Album_on_Local_Device'
+        ELSE 'Type : [' || zGenAlbum.ZKIND || ']'
+    END AS GenAlbumKind,
 
     CASE zGenAlbum.ZCLOUDLOCALSTATE
-        WHEN 0 THEN '0 [iCloud Photos-ON=Asset_In_Shared/Other-Album/iCloud Photos-OFF=Generic_Album]'
-        WHEN 1 THEN '1 [iCloud Photos-ON=Asset_In_Generic_Album]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZCLOUDLOCALSTATE || ''
-    END AS 'zGenAlbum.ZCLOUDLOCALSTATE',
+        WHEN 0 THEN 'iCloud Photos-ON=Asset_In_Shared/Other-Album/iCloud Photos-OFF=Generic_Album'
+        WHEN 1 THEN 'iCloud Photos-ON=Asset_In_Generic_Album'
+        ELSE 'Type : [' || zGenAlbum.ZCLOUDLOCALSTATE || ']'
+    END AS GenAlbumCloudLocalState,
 
-    zGenAlbum.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zGenAlbum.ZIMPORTEDBYBUNDLEIDENTIFIER',
-    zGenAlbum.ZTITLE AS 'zGenAlbum.ZTITLE',
+    zGenAlbum.ZIMPORTEDBYBUNDLEIDENTIFIER AS GenAlbumImportedByBundleIdentifier,
+    zGenAlbum.ZTITLE AS GenAlbumTitle,
 
-    datetime(zGenAlbum.ZCREATIONDATE + 978307200, 'unixepoch') AS 'zGenAlbum.ZCREATIONDATE(UTC)',
-    datetime(zGenAlbum.ZCLOUDCREATIONDATE + 978307200, 'unixepoch') AS 'zGenAlbum.ZCLOUDCREATIONDATE(UTC)',
-    datetime(zGenAlbum.ZSTARTDATE + 978307200, 'unixepoch') AS 'zGenAlbum.ZSTARTDATE(UTC)',
-    datetime(zGenAlbum.ZENDDATE + 978307200, 'unixepoch') AS 'zGenAlbum.ZENDDATE(UTC)',
-    datetime(zGenAlbum.ZCLOUDSUBSCRIPTIONDATE + 978307200, 'unixepoch') AS 'zGenAlbum.ZCLOUDSUBSCRIPTIONDATE(UTC)',
+    strftime (
+        '%F_%H:%M:%f',
+        zGenAlbum.ZCREATIONDATE + 978307200,
+        'unixepoch'
+    ) AS GenAlbumCreationDateUtc,
 
-    zGenAlbum.ZCLOUDMETADATA AS 'zGenAlbum.ZCLOUDMETADATA(HEX NSKeyed Plist)',
-    zGenAlbum.ZPENDINGITEMSCOUNT AS 'zGenAlbum.ZPENDINGITEMSCOUNT',
+    strftime (
+        '%F_%H:%M:%f',
+        zGenAlbum.ZCLOUDCREATIONDATE + 978307200,
+        'unixepoch'
+    ) AS GenAlbumCloudCreationDateUtc,
+
+    strftime (
+        '%F_%H:%M:%f',
+        zGenAlbum.ZSTARTDATE + 978307200,
+        'unixepoch'
+    ) AS GenAlbumStartDateUtc,
+
+    strftime (
+        '%F_%H:%M:%f',
+        zGenAlbum.ZENDDATE + 978307200,
+        'unixepoch'
+    ) AS GenAlbumEndDateUtc,
+
+    strftime (
+        '%F_%H:%M:%f',
+        zGenAlbum.ZCLOUDSUBSCRIPTIONDATE + 978307200,
+        'unixepoch'
+    ) AS GenAlbumCloudSubscriptionDateUtc,
+
+
+    hex ( zGenAlbum.ZCLOUDMETADATA ) AS GenAlbumCloudMetadataHexNSKeyedPlist,
+    zGenAlbum.ZPENDINGITEMSCOUNT AS GenAlbumPendingItemsCount,
 
     CASE zGenAlbum.ZPENDINGITEMSTYPE
-        WHEN 1 THEN '1 [No]'
-        WHEN 24 THEN '24 [Still Testing]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZPENDINGITEMSTYPE || ''
-    END AS 'zGenAlbum.ZPENDINGITEMSTYPE',
+        WHEN 1 THEN 'No'
+        ELSE 'Type: [' || zGenAlbum.ZPENDINGITEMSTYPE || ']'
+    END AS GenAlbumPendingItemsType,
 
-    zGenAlbum.ZCACHEDPHOTOSCOUNT AS 'zGenAlbum.ZCACHEDPHOTOSCOUNT',
-    zGenAlbum.ZCACHEDVIDEOSCOUNT AS 'zGenAlbum.ZCACHEDVIDEOSCOUNT',
-    zGenAlbum.ZCACHEDCOUNT AS 'zGenAlbum.ZCACHEDCOUNT',
-    zGenAlbum.ZUUID AS 'zGenAlbum.ZUUID',
-    zGenAlbum.ZCLOUDGUID AS 'zGenAlbum.ZCLOUDGUID',
-    zCldShareAlbumInvRec.ZALBUMGUID AS 'zCldShareAlbumInvRec.ZALBUMGUID',
-    zCldShareAlbumInvRec.ZCLOUDGUID AS 'zCldShareAlbumInvRec.ZCLOUDGUID',
-    zGenAlbum.ZPROJECTRENDERUUID AS 'zGenAlbum.ZPROJECTRENDERUUID',
-    zGenAlbum.ZSYNCEVENTORDERKEY AS 'zGenAlbum.ZSYNCEVENTORDERKEY',
+    zGenAlbum.ZCACHEDPHOTOSCOUNT AS GenAlbumCachedPhotoCount,
+    zGenAlbum.ZCACHEDVIDEOSCOUNT AS GenAlbumCachedVideoCount,
+    zGenAlbum.ZCACHEDCOUNT AS GenAlbumCachedCount,
+    zGenAlbum.ZUUID AS GenAlbumUuid,
+    zGenAlbum.ZCLOUDGUID AS GenAlbumCloudGuid,
+    zCldShareAlbumInvRec.ZALBUMGUID AS CldShareAlbumInvRecAlbumGuid,
+    zCldShareAlbumInvRec.ZCLOUDGUID AS CldShareAlbumInvRecCloudGuid,
+    zGenAlbum.ZPROJECTRENDERUUID AS GenAlbumProjectRenderUuid,
+    zGenAlbum.ZSYNCEVENTORDERKEY AS GenAlbumSyncEventOrderKey,
 
     CASE zGenAlbum.ZHASUNSEENCONTENT
-        WHEN 0 THEN '0 [Has No Unseen Content]'
-        WHEN 1 THEN '1 [Has Unseen Content]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZHASUNSEENCONTENT || ''
-    END AS 'zGenAlbum.ZHASUNSEENCONTENT',
+        WHEN 0 THEN 'Has No Unseen Content'
+        WHEN 1 THEN 'Has Unseen Content'
+        ELSE 'Type: [' || zGenAlbum.ZHASUNSEENCONTENT || ']'
+    END AS GenAlbumHasUnseenContent,
 
-    zGenAlbum.ZUNSEENASSETSCOUNT AS 'zGenAlbum.ZUNSEENASSETSCOUNT',
+    zGenAlbum.ZUNSEENASSETSCOUNT AS GenAlbumUnseenAssetCount,
 
     CASE zGenAlbum.ZISOWNED
-        WHEN 0 THEN '0 [zGenAlbum Not Owned by Device Apple Account]'
-        WHEN 1 THEN '1 [zGenAlbum Owned by Device Apple Account]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZISOWNED || ''
-    END AS 'zGenAlbum.ZISOWNED',
+        WHEN 0 THEN 'Not Owned by Device Apple Account'
+        WHEN 1 THEN 'Owned by Device Apple Account'
+        ELSE 'Type: [' || zGenAlbum.ZISOWNED || ']'
+    END AS GenAlbumIsOwned,
 
     CASE zGenAlbum.ZCLOUDRELATIONSHIPSTATE
-        WHEN 0 THEN '0 [zGenAlbum-Cloud Album Owned by Device Apple Acnt]'
-        WHEN 2 THEN '2 [zGenAlbum-Cloud Album Not Owned by Device Apple Acnt]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZCLOUDRELATIONSHIPSTATE || ''
-    END AS 'zGenAlbum.ZCLOUDRELATIONSHIPSTATE',
+        WHEN 0 THEN 'Cloud Album Owned by Device Apple Acnt'
+        WHEN 2 THEN 'Cloud Album Not Owned by Device Apple Acnt'
+        ELSE 'Type: [' || zGenAlbum.ZCLOUDRELATIONSHIPSTATE || ']'
+    END AS GenAlbumCloudRelationshipState,
 
     CASE zGenAlbum.ZCLOUDRELATIONSHIPSTATELOCAL
-        WHEN 0 THEN '0 [zGenAlbum-Shared Album Accessible Local Device]'
-        WHEN 1 THEN '1 [Still Testing]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZCLOUDRELATIONSHIPSTATELOCAL || ''
-    END AS 'zGenAlbum.ZCLOUDRELATIONSHIPSTATELOCAL',
+        WHEN 0 THEN 'Shared Album Accessible Local Device'
+        ELSE 'Type: [' || zGenAlbum.ZCLOUDRELATIONSHIPSTATELOCAL || ']'
+    END AS GenAlbumCloudRelationshipStateLocal,
 
-    zGenAlbum.ZCLOUDOWNEREMAILKEY AS 'zGenAlbum.ZCLOUDOWNEREMAILKEY',
-    zGenAlbum.ZCLOUDOWNERFIRSTNAME AS 'zGenAlbum.ZCLOUDOWNERFIRSTNAME',
-    zGenAlbum.ZCLOUDOWNERLASTNAME AS 'zGenAlbum.ZCLOUDOWNERLASTNAME',
-    zGenAlbum.ZCLOUDOWNERFULLNAME AS 'zGenAlbum.ZCLOUDOWNERFULLNAME',
-    zGenAlbum.ZCLOUDPERSONID AS 'zGenAlbum.ZCLOUDPERSONID',
-    zGenAlbum.ZCLOUDOWNERHASHEDPERSONID AS 'zGenAlbum.ZCLOUDOWNERHASHEDPERSONID',
+    zGenAlbum.ZCLOUDOWNEREMAILKEY AS GenAlbumCloudOwnerMailKey,
+    zGenAlbum.ZCLOUDOWNERFIRSTNAME AS GenAlbumCloudOwnerFirstName,
+    zGenAlbum.ZCLOUDOWNERLASTNAME AS GenAlbumCloudOwnerLastName,
+    zGenAlbum.ZCLOUDOWNERFULLNAME AS GenAlbumCloudOwnerFullName,
+    zGenAlbum.ZCLOUDPERSONID AS GenAlbumCloudPersonId,
+    zGenAlbum.ZCLOUDOWNERHASHEDPERSONID AS GenAlbumCloudOwberHashedPersonId,
 
     CASE zGenAlbum.ZCLOUDMULTIPLECONTRIBUTORSENABLEDLOCAL
-        WHEN 0 THEN '0 [zGenAlbum-Local Cloud Single Contributor Enabled]'
-        WHEN 1 THEN '1 [zGenAlbum-Local Cloud Multi-Contributors Enabled]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZCLOUDMULTIPLECONTRIBUTORSENABLEDLOCAL || ''
-    END AS 'zGenAlbum.ZCLOUDMULTIPLECONTRIBUTORSENABLEDLOCAL',
+        WHEN 0 THEN 'Local Cloud Single Contributor Enabled'
+        WHEN 1 THEN 'Local Cloud Multi-Contributors Enabled'
+        ELSE 'Type: [' || zGenAlbum.ZCLOUDMULTIPLECONTRIBUTORSENABLEDLOCAL || ']'
+    END AS GenAlbumCloudMultipleContributorsEnabledLocal,
 
     CASE zGenAlbum.ZCLOUDMULTIPLECONTRIBUTORSENABLED
-        WHEN 0 THEN '0 [zGenAlbum-Cloud Single Contributor Enabled]'
-        WHEN 1 THEN '1 [zGenAlbum-Cloud Multi-Contributors Enabled]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZCLOUDMULTIPLECONTRIBUTORSENABLED || ''
-    END AS 'zGenAlbum.ZCLOUDMULTIPLECONTRIBUTORSENABLED',
+        WHEN 0 THEN 'Single Contributor Enabled'
+        WHEN 1 THEN 'Multi-Contributors Enabled'
+        ELSE 'Type: [' || zGenAlbum.ZCLOUDMULTIPLECONTRIBUTORSENABLED || ']'
+    END AS GenAlbumCloudMultipleContributorsEnabled,
 
     CASE zGenAlbum.ZCLOUDALBUMSUBTYPE
-        WHEN 0 THEN '0 [zGenAlbum Multi-Contributor]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZCLOUDALBUMSUBTYPE || ''
-    END AS 'zGenAlbum.ZCLOUDALBUMSUBTYPE',
+        WHEN 0 THEN 'Multi-Contributor'
+        ELSE 'Type: [' || zGenAlbum.ZCLOUDALBUMSUBTYPE || ']'
+    END AS GenAlbumCloudAlbumSubType,
 
-    datetime(zGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE + 978307200, 'unixepoch') AS 'zGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE(UTC)',
-    datetime(zGenAlbum.ZCLOUDLASTINTERESTINGCHANGEDATE + 978307200, 'unixepoch') AS 'zGenAlbum.ZCLOUDLASTINTERESTINGCHANGEDATE(UTC)',
+    strftime (
+        '%F_%H:%M:%f',
+        zGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE + 978307200,
+        'unixepoch'
+    ) AS GenAlbumCloudLastContributionDateUtc,
+
+    strftime (
+        '%F_%H:%M:%f',
+        zGenAlbum.ZCLOUDLASTINTERESTINGCHANGEDATE + 978307200,
+        'unixepoch'
+    ) AS GenAlbumCloudLastInterestingChangeDateUtc,
 
     CASE zGenAlbum.ZCLOUDNOTIFICATIONSENABLED
-        WHEN 0 THEN '0 [zGenAlbum-Cloud Notifications Disabled]'
-        WHEN 1 THEN '1 [zGenAlbum-Cloud Notifications Enabled]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZCLOUDNOTIFICATIONSENABLED || ''
-    END AS 'zGenAlbum.ZCLOUDNOTIFICATIONSENABLED',
+        WHEN 0 THEN 'Notifications Disabled'
+        WHEN 1 THEN 'Notifications Enabled'
+        ELSE 'Type: [' || zGenAlbum.ZCLOUDNOTIFICATIONSENABLED || ']'
+    END AS GenAlbumCloudNotificationsEnabled,
 
     CASE zGenAlbum.ZISPINNED
-        WHEN 0 THEN '0 [zGenAlbum-Local Not Pinned]'
-        WHEN 1 THEN '1 [zGenAlbum-Local Pinned]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZISPINNED || ''
-    END AS 'zGenAlbum.ZISPINNED',
+        WHEN 0 THEN 'Local Not Pinned'
+        WHEN 1 THEN 'Local Pinned'
+        ELSE 'Type: [' || zGenAlbum.ZISPINNED || ']'
+    END AS GenAlbumIsPinned,
 
     CASE zGenAlbum.ZCUSTOMSORTKEY
-        WHEN 0 THEN '0 [zGenAlbum-Sorted_Manually]'
-        WHEN 1 THEN '1 [zGenAlbum-CusSrtAsc0=Sorted_Newest_First/CusSrtAsc1=Sorted_Oldest_First]'
-        WHEN 5 THEN '5 [zGenAlbum-Sorted_by_Title]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZCUSTOMSORTKEY || ''
-    END AS 'zGenAlbum.ZCUSTOMSORTKEY',
+        WHEN 0 THEN 'Sorted_Manually'
+        WHEN 1 THEN 'CusSrtAsc0=Sorted_Newest_First/CusSrtAsc1=Sorted_Oldest_First'
+        WHEN 5 THEN 'Sorted_by_Title'
+        ELSE 'Type: [' || zGenAlbum.ZCUSTOMSORTKEY || ']'
+    END AS GenAlbumCustomSortKey,
 
     CASE zGenAlbum.ZCUSTOMSORTASCENDING
-        WHEN 0 THEN '0 [zGenAlbum-Sorted_Newest_First]'
-        WHEN 1 THEN '1 [zGenAlbum-Sorted_Oldest_First]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZCUSTOMSORTASCENDING || ''
-    END AS 'zGenAlbum.ZCUSTOMSORTASCENDING',
+        WHEN 0 THEN 'Sorted_Newest_First'
+        WHEN 1 THEN 'Sorted_Oldest_First'
+        ELSE 'Type: [' || zGenAlbum.ZCUSTOMSORTASCENDING || ']'
+    END AS GenAlbumCustomSortAscending,
 
     CASE zGenAlbum.ZISPROTOTYPE
-        WHEN 0 THEN '0 [zGenAlbum Not Prototype]'
-        WHEN 1 THEN '1 [zGenAlbum Prototype]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZISPROTOTYPE || ''
-    END AS 'zGenAlbum.ZISPROTOTYPE',
+        WHEN 0 THEN 'Not Prototype'
+        WHEN 1 THEN 'Prototype'
+        ELSE 'Type: [' || zGenAlbum.ZISPROTOTYPE || ']'
+    END AS GenAlbumIsProtoType,
 
     CASE zGenAlbum.ZPROJECTDOCUMENTTYPE
-        WHEN 0 THEN '0 [Still Testing]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZPROJECTDOCUMENTTYPE || ''
-    END AS 'zGenAlbum.ZPROJECTDOCUMENTTYPE',
+        WHEN 0 THEN 'Still Testing'
+        ELSE 'Type: [' || zGenAlbum.ZPROJECTDOCUMENTTYPE || ']'
+    END AS GenAlbumProjectDocumentType,
 
     CASE zGenAlbum.ZCUSTOMQUERYTYPE
-        WHEN 0 THEN '0 [Still Testing]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZCUSTOMQUERYTYPE || ''
-    END AS 'zGenAlbum.ZCUSTOMQUERYTYPE',
+        WHEN 0 THEN 'Still Testing'
+        ELSE 'Type: [' || zGenAlbum.ZCUSTOMQUERYTYPE || ']'
+    END AS GenAlbumCustomQueryType,
 
     CASE zGenAlbum.ZTRASHEDSTATE
-        WHEN 0 THEN '0 [zGenAlbum Not In Trash]'
-        WHEN 1 THEN '1 [zGenAlbum Album In Trash]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZTRASHEDSTATE || ''
-    END AS 'zGenAlbum.ZTRASHEDSTATE',
+        WHEN 0 THEN 'Not In Trash'
+        WHEN 1 THEN 'Album In Trash'
+        ELSE 'Type: [' || zGenAlbum.ZTRASHEDSTATE || ']'
+    END AS GenAlbumTrashedState,
 
-    datetime(zGenAlbum.ZTRASHEDDATE + 978307200, 'unixepoch') AS 'zGenAlbum.ZTRASHEDDATE(UTC)',
+    strftime (
+        '%F_%H:%M:%f',
+        zGenAlbum.ZTRASHEDDATE + 978307200,
+        'unixepoch'
+    ) AS GenAlbumTrashedDateUtc,
 
     CASE zGenAlbum.ZCLOUDDELETESTATE
-        WHEN 0 THEN '0 [zGenAlbum Cloud Not Deleted]'
-        WHEN 1 THEN '1 [zGenAlbum Cloud Album Deleted]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZCLOUDDELETESTATE || ''
-    END AS 'zGenAlbum.ZCLOUDDELETESTATE',
+        WHEN 0 THEN 'Cloud Not Deleted'
+        WHEN 1 THEN 'Cloud Album Deleted'
+        ELSE 'Type: [' || zGenAlbum.ZCLOUDDELETESTATE || ']'
+    END AS GenAlbumCloudDeleteState,
 
     CASE zGenAlbum.ZCLOUDOWNERISWHITELISTED
-        WHEN 0 THEN '0 [zGenAlbum Cloud Owner Not Whitelisted]'
-        WHEN 1 THEN '1 [zGenAlbum Cloud Owner Whitelisted]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZCLOUDOWNERISWHITELISTED || ''
-    END AS 'zGenAlbum.ZCLOUDOWNERISWHITELISTED',
+        WHEN 0 THEN 'Cloud Owner Not Whitelisted'
+        WHEN 1 THEN 'Cloud Owner Whitelisted'
+        ELSE 'Type: [' || zGenAlbum.ZCLOUDOWNERISWHITELISTED || ']'
+    END AS GenAlbumCloudOwnerIsWhiteListed,
 
     CASE zGenAlbum.ZCLOUDPUBLICURLENABLEDLOCAL
-        WHEN 0 THEN '0 [zGenAlbum Cloud Local Public URL Disabled]'
-        WHEN 1 THEN '1 [zGenAlbum Cloud Local has Public URL Enabled]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZCLOUDPUBLICURLENABLEDLOCAL || ''
-    END AS 'zGenAlbum.ZCLOUDPUBLICURLENABLEDLOCAL',
+        WHEN 0 THEN 'Cloud Local Public URL Disabled'
+        WHEN 1 THEN 'Cloud Local has Public URL Enabled'
+        ELSE 'Type: [' || zGenAlbum.ZCLOUDPUBLICURLENABLEDLOCAL || ']'
+    END AS GenAlbumCloudPublicUrlEnabledLocal,
 
     CASE zGenAlbum.ZCLOUDPUBLICURLENABLED
-        WHEN 0 THEN '0 [zGenAlbum Cloud Public URL Disabled]'
-        WHEN 1 THEN '1 [zGenAlbum Cloud Public URL Enabled]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZCLOUDPUBLICURLENABLED || ''
-    END AS 'zGenAlbum.ZCLOUDPUBLICURLENABLED',
+        WHEN 0 THEN 'Cloud Public URL Disabled'
+        WHEN 1 THEN 'Cloud Public URL Enabled'
+        ELSE 'Type: [' || zGenAlbum.ZCLOUDPUBLICURLENABLED || ']'
+    END AS GenAlbumCloudPublicUrlEnabled,
 
-    zGenAlbum.ZPUBLICURL AS 'zGenAlbum.ZPUBLICURL',
-    zGenAlbum.ZKEYASSETFACETHUMBNAILINDEX AS 'zGenAlbum.ZKEYASSETFACETHUMBNAILINDEX',
-    zGenAlbum.ZPROJECTEXTENSIONIDENTIFIER AS 'zGenAlbum.ZPROJECTEXTENSIONIDENTIFIER',
-    zGenAlbum.ZUSERQUERYDATA AS 'zGenAlbum.ZUSERQUERYDATA',
-    zGenAlbum.ZCUSTOMQUERYPARAMETERS AS 'zGenAlbum.ZCUSTOMQUERYPARAMETERS',
-    zGenAlbum.ZPROJECTDATA AS 'zGenAlbum.ZPROJECTDATA',
+    zGenAlbum.ZPUBLICURL AS GenAlbumPublicUrl,
+    zGenAlbum.ZKEYASSETFACETHUMBNAILINDEX AS GenAlbumKeyAssetFaceThumbnailIndex,
+    zGenAlbum.ZPROJECTEXTENSIONIDENTIFIER AS GenAlbumProjectExtensionIdentifier,
+    zGenAlbum.ZUSERQUERYDATA AS GenAlbumUserQueryData,
+    zGenAlbum.ZCUSTOMQUERYPARAMETERS AS GenAlbumCustomQueryParameters,
+    zGenAlbum.ZPROJECTDATA AS GenAlbumProjectData,
 
-    CASE zGenAlbum.ZSEARCHINDEXREBUILDSTATE
-        WHEN 0 THEN '0 [Still Testing GenAlbm-Search Index State]'
-        WHEN 1 THEN '1 [Still Testing GenAlbm-Search Index State]'
-        WHEN 2 THEN '2 [Still Testing GenAlbm-Search Index State]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZSEARCHINDEXREBUILDSTATE || ''
-    END AS 'zGenAlbum.ZSEARCHINDEXREBUILDSTATE',
+    zGenAlbum.ZSEARCHINDEXREBUILDSTATE AS GenAlbumSearchIndexRebuildState,
 A
     CASE zGenAlbum.ZDUPLICATETYPE
-        WHEN 0 THEN '0 [Still Testing GenAlbumDuplicateType]'
-        WHEN 1 THEN '1 [Duplicate Asset Pending Merge]'
-        WHEN 2 THEN '2 [Still Testing GenAlbumDuplicateType]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZDUPLICATETYPE || ''
-    END AS 'zGenAlbum.ZDUPLICATETYPE',
+        WHEN 1 THEN 'Duplicate Asset Pending Merge'
+        ELSE 'Type: [' || zGenAlbum.ZDUPLICATETYPE || ']'
+    END AS GenAlbumDuplicateType,
 
-    CASE zGenAlbum.ZPRIVACYSTATE
-        WHEN 0 THEN '0 [Still Testing GenAlbm Privacy State]'
-        WHEN 1 THEN '1 [Still Testing GenAlbm Privacy State]'
-        WHEN 2 THEN '2 [Still Testing GenAlbm Privacy State]'
-        ELSE 'Unknown Value: ' || zGenAlbum.ZPRIVACYSTATE || ''
-    END AS 'zGenAlbum.ZPRIVACYSTATE',
-
-    zAlbumList.ZUUID AS 'zAlbumList.ZUUID',
-    z28AlbumLists.Z_2ALBUMLISTS AS 'z28AlbumLists.Z_2ALBUMLISTS',
-    z28AlbumLists.Z_FOK_28ALBUMS AS 'z28AlbumLists.Z_FOK_28ALBUMS',
-    zAlbumList.Z_PK AS 'zAlbumList.Z_PK',
-    zAlbumList.Z_ENT AS 'zAlbumList.Z_ENT',
-    zAlbumList.Z_OPT AS 'zAlbumList.Z_OPT',
-    zAlbumList.ZIDENTIFIER AS 'zAlbumList.ZIDENTIFIER',
+    zGenAlbum.ZPRIVACYSTATE AS GenAlbumPrivacyState,
+    zAlbumList.ZUUID AS AlbumListUuid,
+    z28AlbumLists.Z_2ALBUMLISTS AS 28AlbumLists2AlbumLists,
+    z28AlbumLists.Z_FOK_28ALBUMS AS 28AlbumListsFok28Albums,
+    zAlbumList.Z_PK AS AlbumListPk,
+    zAlbumList.Z_ENT AS AlbumListEnt,
+    zAlbumList.Z_OPT AS AlbumListOpt,
+    zAlbumList.ZIDENTIFIER AS AlbumListIdentifier,
 
     CASE zAlbumList.ZNEEDSREORDERINGNUMBER
-        WHEN 1 THEN '1 [Yes]'
-        ELSE 'Unknown Value: ' || zAlbumList.ZNEEDSREORDERINGNUMBER || ''
-    END AS 'zAlbumList.ZNEEDSREORDERINGNUMBER',
+        WHEN 1 THEN 'Yes'
+        ELSE 'Type: [' || zAlbumList.ZNEEDSREORDERINGNUMBER || ']'
+    END AS AlbumListNeedsReorderingNumber,
 
-    zCldShareAlbumInvRec.ZALBUM AS 'zCldShareAlbumInvRec.ZALBUM',
-    zCldShareAlbumInvRec.Z_PK AS 'zCldShareAlbumInvRec.Z_PK',
-    zCldShareAlbumInvRec.Z_ENT AS 'zCldShareAlbumInvRec.Z_ENT',
-    zCldShareAlbumInvRec.Z_OPT AS 'zCldShareAlbumInvRec.Z_OPT',
-    zCldShareAlbumInvRec.Z_FOK_ALBUM AS 'zCldShareAlbumInvRec.Z_FOK_ALBUM',
+    zCldShareAlbumInvRec.ZALBUM AS CldShareAlbumInvRecAlbum,
+    zCldShareAlbumInvRec.Z_PK AS CldShareAlbumInvRecPk,
+    zCldShareAlbumInvRec.Z_ENT AS CldShareAlbumInvRecEnt,
+    zCldShareAlbumInvRec.Z_OPT AS CldShareAlbumInvRecOpt,
+    zCldShareAlbumInvRec.Z_FOK_ALBUM AS CldShareAlbumInvRecFokAlbum,
 
     CASE zCldShareAlbumInvRec.ZISMINE
-        WHEN 0 THEN '0 [Not My Invitation]'
-        WHEN 1 THEN '1 [My Invitation]'
-        ELSE 'Unknown Value: ' || zCldShareAlbumInvRec.ZISMINE || ''
-    END AS 'zCldShareAlbumInvRec.ZISMINE',
+        WHEN 0 THEN 'Not My Invitation'
+        WHEN 1 THEN 'My Invitation'
+        ELSE 'Type: [' || zCldShareAlbumInvRec.ZISMINE || ']'
+    END AS CldShareAlbumInvRecIsMine,
 
-    CASE zCldShareAlbumInvRec.ZINVITATIONSTATELOCAL
-        WHEN 0 THEN '0 [Still Testing]'
-        WHEN 1 THEN '1 [Still Testing]'
-        ELSE 'Unknown Value: ' || zCldShareAlbumInvRec.ZINVITATIONSTATELOCAL || ''
-    END AS 'zCldShareAlbumInvRec.ZINVITATIONSTATELOCAL',
+    zCldShareAlbumInvRec.ZINVITATIONSTATELOCAL AS CldShareAlbumInvRecInvitationStateLocal,
 
     CASE zCldShareAlbumInvRec.ZINVITATIONSTATE
-        WHEN 1 THEN '1 [Shared Album Invitation Pending]'
-        WHEN 2 THEN '2 [Shared Album Invitation Accepted]'
-        WHEN 3 THEN '3 [Shared Album Invitation Declined]'
-        WHEN 4 THEN '4 [Still Testing]'
-        WHEN 5 THEN '5 [Still Testing]'
-        ELSE 'Unknown Value: ' || zCldShareAlbumInvRec.ZINVITATIONSTATE || ''
-    END AS 'zCldShareAlbumInvRec.ZINVITATIONSTATE',
+        WHEN 1 THEN 'Shared Album Invitation Pending'
+        WHEN 2 THEN 'Shared Album Invitation Accepted'
+        WHEN 3 THEN 'Shared Album Invitation Declined'
+        ELSE 'Type : [' || zCldShareAlbumInvRec.ZINVITATIONSTATE || ']'
+    END AS CldShareAlbumInvRecInvitationState,
 
-    datetime(zCldShareAlbumInvRec.ZINVITEESUBSCRIPTIONDATE + 978307200, 'unixepoch') AS 'zCldShareAlbumInvRec.ZINVITEESUBSCRIPTIONDATE(UTC)',
+    strftime (
+        '%F_%H:%M:%f',
+        zCldShareAlbumInvRec.ZINVITEESUBSCRIPTIONDATE + 978307200,
+        'unixepoch'
+    ) AS CldShareAlbumInvRecInviteeSubscriptionDateUtc,
 
-    zCldShareAlbumInvRec.ZINVITEEFIRSTNAME AS 'zCldShareAlbumInvRec.ZINVITEEFIRSTNAME',
-    zCldShareAlbumInvRec.ZINVITEELASTNAME AS 'zCldShareAlbumInvRec.ZINVITEELASTNAME',
-    zCldShareAlbumInvRec.ZINVITEEFULLNAME AS 'zCldShareAlbumInvRec.ZINVITEEFULLNAME',
-    zCldShareAlbumInvRec.ZINVITEEHASHEDPERSONID AS 'zCldShareAlbumInvRec.ZINVITEEHASHEDPERSONID',
-    zCldShareAlbumInvRec.ZINVITEEEMAILKEY AS 'zCldShareAlbumInvRec.ZINVITEEEMAILKEY'
+    zCldShareAlbumInvRec.ZINVITEEFIRSTNAME AS CldShareAlbumInvRecInviteeFirstName,
+    zCldShareAlbumInvRec.ZINVITEELASTNAME AS CldShareAlbumInvRecInviteeLastName,
+    zCldShareAlbumInvRec.ZINVITEEFULLNAME AS CldShareAlbumInvRecInviteeFullName,
+    zCldShareAlbumInvRec.ZINVITEEHASHEDPERSONID AS CldShareAlbumInvRecInviteeHashedPersonId,
+    zCldShareAlbumInvRec.ZINVITEEEMAILKEY AS CldShareAlbumInvRecInviteeEmailKey
 
 
 FROM ZGENERICALBUM zGenAlbum

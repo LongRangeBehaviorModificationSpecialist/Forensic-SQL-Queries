@@ -2,6 +2,7 @@
 [DLU]
     20-Nov-2026
 [URL]
+    This modified uery is based on the original located at:
     https://github.com/ScottKjr3347/iOS_SWY_PL_Photos.sqlite_Queries/blob/main/iOS16/iOS16_SWY-PL_Phsql_Basic.txt
 [DATABASE]
     /private/var/mobile/Media/PhotoData/Photos.sqlite
