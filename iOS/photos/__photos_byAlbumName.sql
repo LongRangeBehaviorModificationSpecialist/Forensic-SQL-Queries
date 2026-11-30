@@ -1,11 +1,11 @@
 /*
 [DLU]
-    20-Nov-2026
+    30-Nov-2026
 [DATABASE]
     /private/var/mobile/Media/PhotoData/Photos.sqlite
     /private/var/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite
 [NOTES]
-
+    Table names and column names updated for iOS 26.x
 */
 
 
@@ -14,10 +14,10 @@ SELECT
     ROW_NUMBER() OVER ( ORDER BY ZASSET.ZADDEDDATE ) AS RowNumber,
 
     ZGENERICALBUM.Z_PK AS ZPk,
-
-    ZGENERICALBUM.ZTITLE AS Title,
+    ZGENERICALBUM.ZTITLE AS AlbumTitle,
     ZASSET.ZDIRECTORY AS Directory,
-    ZASSET.ZFILENAME AS FileName,
+    ZASSET.ZFILENAME AS "FileName",
+    CONCAT ( ZASSET.ZDIRECTORY, '/', ZASSET.ZFILENAME ) AS FilePath,
     ZASSET.ZUNIFORMTYPEIDENTIFIER AS UniformTypeIdentifier,
 
     CASE ZASSET.ZFAVORITE
@@ -29,7 +29,7 @@ SELECT
     ZASSET.ZDURATION AS DurationSeconds,
 
     strftime ( '%F_%H:%M:%f', ZASSET.ZDATECREATED + 978307200, 'unixepoch' ) AS DateCreatedUtc,
-    strftime ( '%F_%H:%M:%f', ZASSET.ZADDEDDATE + 978307200, 'unixepoch' ) AS AddedDateUtc,
+    strftime ( '%F_%H:%M:%f', ZASSET.ZADDEDDATE + 978307200, 'unixepoch' ) AS DateAddedUtc,
     strftime ( '%F_%H:%M:%f', ZASSET.ZMODIFICATIONDATE + 978307200, 'unixepoch' ) AS ModificationDateUtc,
     strftime ( '%F_%H:%M:%f', ZASSET.ZTRASHEDDATE + 978307200, 'unixepoch' ) AS TrashedDateUtc,
 
@@ -48,8 +48,8 @@ SELECT
 
 FROM ZASSET
     INNER JOIN (
-        ZGENERICALBUM INNER JOIN Z_28ASSETS ON ZGENERICALBUM.Z_PK = Z_28ASSETS.Z_28ALBUMS
-    ) ON ZASSET.Z_PK = Z_28ASSETS.Z_3ASSETS
+        ZGENERICALBUM INNER JOIN Z_33ASSETS ON ZGENERICALBUM.Z_PK = Z_33ASSETS.Z_33ALBUMS
+    ) ON ZASSET.Z_PK = Z_33ASSETS.Z_3ASSETS
 
 
-ORDER BY ZGENERICALBUM.Z_PK
+ORDER BY ZASSET.ZADDEDDATE

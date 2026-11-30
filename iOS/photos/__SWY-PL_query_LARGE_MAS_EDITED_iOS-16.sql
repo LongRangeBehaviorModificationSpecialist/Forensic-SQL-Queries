@@ -1,17 +1,19 @@
 /*
 [DLU]
-    20-Nov-2026
+    30-Nov-2026
 [URL]
     This modified uery is based on the original located at:
     https://github.com/ScottKjr3347/iOS_SWY_PL_Photos.sqlite_Queries/blob/main/iOS16/iOS16_SWY-PL_Phsql_Basic.txt
 [DATABASE]
-    /private/var/mobile/Media/PhotoData/Photos.sqlite
+    /private/var/mobile/Media/PhotoData/Photos.sqlite (Local Photo Library)
     /private/var/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite
 [NOTES]
-
+    Updated table and column names for iOS 26.x
 */
 
+
 SELECT
+
     ROW_NUMBER() OVER ( ORDER BY ZASSET.ZADDEDDATE ) AS RowNumber,
 
     ZASSET.Z_PK AS AssetZPk,
@@ -22,6 +24,12 @@ SELECT
         WHEN 1 THEN 'Yes'
         ELSE ZASSET.ZCOMPLETE
     END AS AssetComplete,
+
+    -- [ZASSET.UUID = store.cloudphotodb]
+    ZASSET.ZUUID AS AssetUuid,
+    ZASSET.ZDIRECTORY AS AssetDirectory,
+    ZASSET.ZFILENAME AS AssetFilename,
+    CONCAT ( ZASSET.ZDIRECTORY, '/', ZASSET.ZFILENAME ) AS Filepath,
 
     ZADDASSETATTR.Z_PK AS AddAssetAttrZPk,
 
@@ -47,11 +55,6 @@ SELECT
     CMzCldMastMedData.Z_PK AS CMzCldMastMedDataZPk,
     CMzCldMastMedData.Z_ENT AS CMzCldMastMedDataZEnt,
 
-    -- [ZASSET.UUID = store.cloudphotodb]
-    ZASSET.ZUUID AS AssetUuid,
-    ZASSET.ZDIRECTORY AS AssetDirectory,
-    ZASSET.ZFILENAME AS AssetFilename,
-    CONCAT ( ZASSET.ZDIRECTORY, '/', ZASSET.ZFILENAME ) AS Filepath,
     ZADDASSETATTR.ZORIGINALFILENAME AS AddAssetAttrOriginalFileName,
     ZCLOUDMASTER.ZORIGINALFILENAME AS CloudMasterOriginalFileName,
 
@@ -72,11 +75,11 @@ SELECT
     ZSHARE.ZSCOPEIDENTIFIER AS ZSHAREScopeIdentifier,
     ZADDASSETATTR.ZORIGINALASSETSUUID AS AddAssetAttrOriginalAssetsUuid,
     ZADDASSETATTR.ZPUBLICGLOBALUUID AS AddAssetAttrPublicGlobalUuid,
-    ZADDASSETATTR.ZMASTERFINGERPRINT AS AddAssetAttrMasterFingerprint,
+    -- ZADDASSETATTR.ZMASTERFINGERPRINT AS AddAssetAttrMasterFingerprint,
     ZADDASSETATTR.ZORIGINATINGASSETIDENTIFIER AS AddAssetAttrOriginatingAssetIdentifier,
     ZCLOUDMASTER.ZORIGINATINGASSETIDENTIFIER AS CloudMasterOriginatingAssetIdentifier,
     ZINTERNALRESOURCE.ZFINGERPRINT AS InternalResourceFingerprint,
-    ZADDASSETATTR.ZADJUSTEDFINGERPRINT AS AddAssetAttrAdjustedFingerprint,
+    -- ZADDASSETATTR.ZADJUSTEDFINGERPRINT AS AddAssetAttrAdjustedFingerprint,
     ZUNMANAGEDADJUSTMENT.ZOTHERADJUSTMENTSFINGERPRINT AS UnManagedAdjustmentOtherAdjustmentsFingerprint,
     ZUNMANAGEDADJUSTMENT.ZSIMILARTOORIGINALADJUSTMENTSFINGERPRINT AS UnManagedAdjustmentSimilarToOriginalAdjustmentsFingerprint,
 
@@ -391,18 +394,19 @@ SELECT
         ELSE 'Type: [' || ZASSET.ZORIENTATION || ']'
     END AS AddAssetAttrOriginalOrientation,
 
-    CASE ZINTERNALRESOURCE.ZORIENTATION
-        WHEN 0 THEN 'N/A'
-        WHEN 1 THEN 'Video Default/Adjustment/Horizontal Camera (left)'
-        WHEN 2 THEN 'Horizontal Camera (right)'
-        WHEN 3 THEN 'Horizontal Camera (right)'
-        WHEN 4 THEN 'Horizontal Camera (left)'
-        WHEN 5 THEN 'Vertical Camera (top)'
-        WHEN 6 THEN 'Vertical Camera (top)'
-        WHEN 7 THEN 'Vertical Camera (bottom)'
-        WHEN 8 THEN 'Vertical Camera (bottom)'
-        ELSE 'Type: [' || ZINTERNALRESOURCE.ZORIENTATION || ']'
-    END AS InternalResourceOrientation,
+    /* Not present in iOS 26.x */
+    -- CASE ZINTERNALRESOURCE.ZORIENTATION
+    --     WHEN 0 THEN 'N/A'
+    --     WHEN 1 THEN 'Video Default/Adjustment/Horizontal Camera (left)'
+    --     WHEN 2 THEN 'Horizontal Camera (right)'
+    --     WHEN 3 THEN 'Horizontal Camera (right)'
+    --     WHEN 4 THEN 'Horizontal Camera (left)'
+    --     WHEN 5 THEN 'Vertical Camera (top)'
+    --     WHEN 6 THEN 'Vertical Camera (top)'
+    --     WHEN 7 THEN 'Vertical Camera (bottom)'
+    --     WHEN 8 THEN 'Vertical Camera (bottom)'
+    --     ELSE 'Type: [' || ZINTERNALRESOURCE.ZORIENTATION || ']'
+    -- END AS InternalResourceOrientation,
 
     CASE ZASSET.ZKIND
         WHEN 0 THEN 'Photo'
@@ -457,7 +461,7 @@ SELECT
     ZINTERNALRESOURCE.Z_PK AS InternalResourceZPk,
     ZINTERNALRESOURCE.Z_ENT AS InternalResourceEnt,
     ZINTERNALRESOURCE.Z_OPT AS InternalResourceOpt,
-    ZINTERNALRESOURCE.ZQUALITYSORTVALUE AS InternalResourceQualitySortValue,
+    -- ZINTERNALRESOURCE.ZQUALITYSORTVALUE AS InternalResourceQualitySortValue,
 
     CASE ZINTERNALRESOURCE.ZDATASTORECLASSID
         WHEN 0 THEN 'LPL Asset CPL Asset'
@@ -467,19 +471,19 @@ SELECT
         ELSE 'Type: [' || ZINTERNALRESOURCE.ZDATASTORECLASSID || ']'
     END AS InternalResourceDataStoreClassId,
 
-    CASE ZASSET.ZCLOUDPLACEHOLDERKIND
-        WHEN 0 THEN 'Local&CloudMaster Asset'
-        WHEN 1 THEN 'Still Testing'
-        WHEN 2 THEN 'Still Testing'
-        WHEN 3 THEN 'JPG Asset Only PhotoData/Thumb/V2'
-        WHEN 4 THEN 'LPL JPG Asset CPL Asset HEIC JPG JPEG MOV PNG'
-        WHEN 5 THEN 'Asset synced via iCloud Photos 2 Device'
-        WHEN 6 THEN 'Still Testing'
-        WHEN 7 THEN 'LPL poster JPG Asset CPL Asset MP4'
-        WHEN 8 THEN 'LPL JPG Asset CPL Asset LivePhoto MOV'
-        WHEN 9 THEN 'CPL MP4 Asset Saved 2 LPL'
-        ELSE 'Type: [' || ZASSET.ZCLOUDPLACEHOLDERKIND || ']'
-    END AS AssetCloudPlaceHolderKind,
+    -- CASE ZASSET.ZCLOUDPLACEHOLDERKIND
+    --     WHEN 0 THEN 'Local&CloudMaster Asset'
+    --     WHEN 1 THEN 'Still Testing'
+    --     WHEN 2 THEN 'Still Testing'
+    --     WHEN 3 THEN 'JPG Asset Only PhotoData/Thumb/V2'
+    --     WHEN 4 THEN 'LPL JPG Asset CPL Asset HEIC JPG JPEG MOV PNG'
+    --     WHEN 5 THEN 'Asset synced via iCloud Photos 2 Device'
+    --     WHEN 6 THEN 'Still Testing'
+    --     WHEN 7 THEN 'LPL poster JPG Asset CPL Asset MP4'
+    --     WHEN 8 THEN 'LPL JPG Asset CPL Asset LivePhoto MOV'
+    --     WHEN 9 THEN 'CPL MP4 Asset Saved 2 LPL'
+    --     ELSE 'Type: [' || ZASSET.ZCLOUDPLACEHOLDERKIND || ']'
+    -- END AS AssetCloudPlaceHolderKind,
 
     CASE ZINTERNALRESOURCE.ZLOCALAVAILABILITY
         WHEN -1 THEN 'IR Asset Not Available Local Device'
@@ -513,7 +517,7 @@ SELECT
         ELSE 'Type: [' || ZINTERNALRESOURCE.ZREMOTEAVAILABILITYTARGET || ']'
     END AS InternalResourceRemoteAvailabilityTarget,
 
-    ZINTERNALRESOURCE.ZTRANSIENTCLOUDMASTER AS InternalResourceTransientCloudMaster,
+    -- ZINTERNALRESOURCE.ZTRANSIENTCLOUDMASTER AS InternalResourceTransientCloudMaster,
     ZINTERNALRESOURCE.ZSIDECARINDEX AS InternalResourceSideCarIndex,
     ZINTERNALRESOURCE.ZFILEID AS InternalResourceFileId,
 
@@ -692,10 +696,10 @@ SELECT
 
     ZASSET.ZAVALANCHEUUID AS AssetAvalancheUuid,
 
-    CASE ZASSET.ZMONOSKITYPE
-        WHEN 0 THEN 'StillTestingNoMonoski'
-        ELSE 'Type: [' || ZASSET.ZMONOSKITYPE || ']'
-    END AS AssetMonoSkiType,
+    -- CASE ZASSET.ZMONOSKITYPE
+    --     WHEN 0 THEN 'StillTestingNoMonoski'
+    --     ELSE 'Type: [' || ZASSET.ZMONOSKITYPE || ']'
+    -- END AS AssetMonoSkiType,
 
     CASE ZASSET.ZAVALANCHEPICKTYPE
         WHEN 0 THEN 'N/A-SingleAssetBurstUUID'
@@ -731,11 +735,11 @@ SELECT
     ZADDASSETATTR.ZDEFERREDPHOTOIDENTIFIER AS AddAssetAttrDeferredPhotoIdentifier,
     ZADDASSETATTR.ZDEFERREDPROCESSINGCANDIDATEOPTIONS AS AddAssetAttrDeferredProcessingCandidateOptions,
 
-    CASE ZASSET.ZHASADJUSTMENTS
-        WHEN 0 THEN 'No'
-        WHEN 1 THEN 'Yes'
-        ELSE 'Type: [' || ZASSET.ZHASADJUSTMENTS || ']'
-    END AS AssetHasAdjustments,
+    -- CASE ZASSET.ZHASADJUSTMENTS
+    --     WHEN 0 THEN 'No'
+    --     WHEN 1 THEN 'Yes'
+    --     ELSE 'Type: [' || ZASSET.ZHASADJUSTMENTS || ']'
+    -- END AS AssetHasAdjustments,
 
     --[ZUNMANAGEDADJUSTMENT.ZASSETATTRIBUTES = ZADDASSETATTR.Z_PK]
     ZUNMANAGEDADJUSTMENT.ZASSETATTRIBUTES AS UnManagedAdjustmentAssetAttributes,
@@ -911,11 +915,11 @@ FROM ZASSET
     LEFT JOIN ZEXTENDEDATTRIBUTES ZEXTATTR ON ZEXTATTR.Z_PK = ZASSET.ZEXTENDEDATTRIBUTES
     LEFT JOIN ZINTERNALRESOURCE ON ZINTERNALRESOURCE.ZASSET = ZASSET.Z_PK
     LEFT JOIN ZSCENEPRINT ON ZSCENEPRINT.Z_PK = ZADDASSETATTR.ZSCENEPRINT
-    LEFT JOIN Z_28ASSETS ON Z_28ASSETS.Z_3ASSETS = ZASSET.Z_PK
-    LEFT JOIN ZGENERICALBUM zGenAlbum ON zGenAlbum.Z_PK = Z_28ASSETS.Z_28ALBUMS
+    LEFT JOIN Z_33ASSETS ON Z_33ASSETS.Z_3ASSETS = ZASSET.Z_PK
+    LEFT JOIN ZGENERICALBUM zGenAlbum ON zGenAlbum.Z_PK = Z_33ASSETS.Z_33ALBUMS
     LEFT JOIN ZUNMANAGEDADJUSTMENT ON ZADDASSETATTR.ZUNMANAGEDADJUSTMENT = ZUNMANAGEDADJUSTMENT.Z_PK
-    LEFT JOIN Z_27ALBUMLISTS ON Z_27ALBUMLISTS.Z_27ALBUMS = zGenAlbum.Z_PK
-    LEFT JOIN ZALBUMLIST ON ZALBUMLIST.Z_PK = Z_27ALBUMLISTS.Z_2ALBUMLISTS
+    LEFT JOIN Z_32ALBUMLISTS ON Z_32ALBUMLISTS.Z_32ALBUMS = zGenAlbum.Z_PK
+    LEFT JOIN ZALBUMLIST ON ZALBUMLIST.Z_PK = Z_32ALBUMLISTS.Z_2ALBUMLISTS
     LEFT JOIN ZGENERICALBUM ParentzGenAlbum ON ParentzGenAlbum.Z_PK = zGenAlbum.ZPARENTFOLDER
     LEFT JOIN ZCLOUDMASTER ON ZASSET.ZMASTER = ZCLOUDMASTER.Z_PK
     LEFT JOIN ZCLOUDMASTERMEDIAMETADATA AAAzCldMastMedData ON AAAzCldMastMedData.Z_PK = ZADDASSETATTR.ZMEDIAMETADATA
